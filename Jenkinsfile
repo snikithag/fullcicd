@@ -7,7 +7,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git 'https://github.com/snikithag/fullcicd.git'
+                git branch: 'main', url:'https://github.com/snikithag/fullcicd.git'
             }
         }
         stage('Build Docker Image') {
