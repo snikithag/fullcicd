@@ -9,30 +9,32 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                // Explicitly specify branch
+                // Checkout your GitHub repo with main branch
                 git branch: 'main', url: 'https://github.com/snikithag/fullcicd.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                // Use workspace path
-                bat "cd C:\\Users\\sniki\\OneDrive\\Desktop\\k8s-webapp && docker build -t %IMAGE_NAME%:%IMAGE_TAG% ."
+                // Dockerfile is now in the repo root
+                bat "docker build -t %IMAGE_NAME%:%IMAGE_TAG% ."
             }
         }
 
         stage('Push Docker Image') {
             steps {
+                // Docker Hub credentials configured in Jenkins (ID: dockerhub-cred)
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-cred', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     bat "docker login -u %DOCKER_USER% -p %DOCKER_PASS%"
-                    bat "cd C:\\Users\\sniki\\OneDrive\\Desktop\\k8s-webapp && docker push %IMAGE_NAME%:%IMAGE_TAG%"
+                    bat "docker push %IMAGE_NAME%:%IMAGE_TAG%"
                 }
             }
         }
 
         stage('Deploy to Kubernetes') {
             steps {
-                bat "set KUBECONFIG=%KUBECONFIG_PATH% && cd C:\\Users\\sniki\\OneDrive\\Desktop\\k8s-webapp && kubectl apply -f deployment.yaml --validate=false"
+                // Deploy using kubeconfig; skip validation if needed
+                bat "set KUBECONFIG=%KUBECONFIG_PATH% && kubectl apply -f deployment.yaml --validate=false"
             }
         }
 
@@ -44,4 +46,3 @@ pipeline {
         }
     }
 }
-
